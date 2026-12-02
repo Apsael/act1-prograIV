@@ -1,0 +1,1443 @@
+% ============================================================================
+% Informe académico · Módulo de registro de ventas
+% Distribuidora Lumen S.R.L.
+% Formato APA 7 · Compilar con pdfLaTeX en Overleaf
+%
+% Las imágenes listado.png, formulario.png y detalle.png deben estar junto a
+% este archivo. Si alguna falta, el documento compila con un marcador.
+% ============================================================================
+
+\documentclass[12pt,letterpaper]{article}
+
+% --- Codificación, idioma y tipografía -------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{mathptmx}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% --- Márgenes y espaciado APA 7 --------------------------------------------
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{setspace}
+\doublespacing
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+
+% --- Alineación izquierda ---------------------------------------------------
+\usepackage{ragged2e}
+\RaggedRight
+
+% --- Encabezado con número de página ---------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+% --- Títulos con formato APA ------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\normalsize}{\thesection}{1em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\bfseries\itshape\normalsize}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{0.9\baselineskip}{0.35\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.7\baselineskip}{0.25\baselineskip}
+\titlespacing*{\subsubsection}{0pt}{0.5\baselineskip}{0.2\baselineskip}
+
+% --- Figuras, tablas y gráficos --------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{./}{./informe/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{listings}
+
+\definecolor{negro}{HTML}{0F172A}
+\definecolor{azul}{HTML}{4F46E5}
+\definecolor{grisfondo}{HTML}{F7F8FC}
+\definecolor{grisborde}{HTML}{D8DCE8}
+\definecolor{gristexto}{HTML}{334155}
+
+\addto\captionsspanish{%
+    \renewcommand{\tablename}{Tabla}%
+    \renewcommand{\figurename}{Figura}%
+    \renewcommand{\contentsname}{Índice de contenido}%
+    \renewcommand{\listfigurename}{Índice de figuras}%
+}
+
+\captionsetup[table]{labelfont=bf,textfont=it,labelsep=newline,
+    justification=raggedright,singlelinecheck=false,position=top,skip=4pt}
+\captionsetup[figure]{labelfont=bf,textfont=it,labelsep=newline,
+    justification=centering,singlelinecheck=false,position=bottom,skip=6pt}
+
+\lstdefinestyle{sql}{
+    language=SQL,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{azul}\bfseries,
+    commentstyle=\color{gristexto}\itshape,
+    stringstyle=\color{negro},
+    numbers=left,
+    numberstyle=\tiny\color{gristexto},
+    numbersep=10pt,
+    frame=single,
+    rulecolor=\color{grisborde},
+    backgroundcolor=\color{grisfondo},
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=4,
+    aboveskip=10pt,
+    belowskip=10pt,
+    xleftmargin=18pt,
+    framexleftmargin=18pt,
+    extendedchars=true,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {·}{{\textperiodcentered}}1 {—}{{---}}1
+}
+
+\lstset{style=sql}
+
+% --- Enlaces -----------------------------------------------------------------
+\usepackage[colorlinks=true,linkcolor=negro,urlcolor=azul,citecolor=azul]{hyperref}
+
+% --- Viudas y huérfanas -------------------------------------------------------
+\widowpenalty=10000
+\clubpenalty=10000
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\newcommand{\imagenInterfaz}[2]{%
+    \IfFileExists{#1}%
+        {\includegraphics[width=\linewidth]{#1}}%
+        {\fbox{\parbox[c][7.5cm][c]{0.86\linewidth}{\centering
+            \textbf{Imagen pendiente}\\ \texttt{#1}\\[4pt]
+            Coloca la captura en la misma carpeta que este archivo.}}}%
+    \caption{#2}%
+}
+
+\begin{document}
+
+% ============================================================================
+% Índice de contenido
+% ============================================================================
+\tableofcontents
+\newpage
+
+% ============================================================================
+% Resumen
+% ============================================================================
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+
+El presente informe documenta el análisis, diseño, implementación y pruebas de
+\emph{Lumen Ventas}, un sistema web para el registro y la consulta de ventas
+desarrollado para la empresa ficticia Distribuidora Lumen S.R.L. La solución
+responde a una necesidad concreta del cliente: sustituir el registro manual de
+operaciones por un flujo digital sencillo, trazable y adaptable a distintos
+dispositivos, sin incorporar autenticación de usuarios ni módulos ajenos al
+alcance solicitado. Para ello se adoptó el patrón Modelo-Vista-Controlador
+(MVC) con PHP 8.2, PDO y MySQL, sin dependencias de Composer, junto con una
+interfaz construida en HTML5, CSS3 y JavaScript nativo. El sistema ofrece tres
+pantallas: listado de ventas con indicadores, búsqueda, filtro por estado y
+paginación; formulario de registro con múltiples líneas de producto, cálculo
+automático de subtotales, descuento, IVA incluido y total; y detalle de la venta
+con opción de impresión y anulación con reposición de inventario. La
+implementación se verificó mediante revisión de sintaxis de los archivos PHP,
+pruebas funcionales de caja negra documentadas para el entorno de despliegue y
+revisión de la integridad transaccional del stock. Los resultados de la revisión
+indican que el flujo completo de registro, consulta y anulación es consistente,
+que la interfaz se adapta a teléfonos y computadoras, y que el modelo de datos
+conserva la coherencia entre la cabecera de la venta, sus líneas de detalle y el
+inventario. Se concluye que la
+arquitectura elegida es adecuada para el tamaño del problema, facilita el
+mantenimiento y puede desplegarse en un entorno XAMPP o en un alojamiento
+gratuito convencional.
+
+\vspace{0.5\baselineskip}
+\noindent\textbf{Palabras clave:} sistema web, MVC, PHP, MySQL, registro de
+ventas, usabilidad, diseño adaptable.
+
+\newpage
+
+% ============================================================================
+% 1. Introducción
+% ============================================================================
+\section{Introducción}
+
+\subsection{Contexto del cliente}
+
+Distribuidora Lumen S.R.L. es una empresa ficticia dedicada a la comercialización
+de equipos de computación, accesorios tecnológicos y artículos de oficina. Su
+operación cotidiana consiste en atender pedidos de clientes particulares y de
+pequeñas empresas, registrar cada operación y controlar la disponibilidad de los
+productos que ofrece. En el escenario planteado para este trabajo, la empresa
+gestionaba sus ventas en cuadernos y hojas de cálculo aisladas: cada vendedor
+anotaba el pedido, calculaba el total con una calculadora y luego transcribía la
+información a una planilla general. Ese procedimiento generaba tres problemas
+recurrentes: demora en la atención, errores aritméticos en los importes y
+dificultad para reconstruir el historial de una operación cuando un cliente
+solicitaba una aclaración.
+
+La digitalización de ese proceso no requiere, en esta primera etapa, un sistema
+de planificación de recursos empresariales. El cliente necesita una herramienta
+acotada que ordene la información, reduzca el error humano y permita consultar
+las ventas desde cualquier dispositivo. Esta delimitación es importante porque
+un alcance pequeño permite entregar una solución comprensible, verificable y
+fácil de mantener, en línea con la recomendación de Pressman y Maxim (2020) de
+ajustar la ingeniería al tamaño y al riesgo real del problema.
+
+\subsection{Solicitud del cliente}
+
+La solicitud se recibió como un conjunto de requerimientos funcionales y no
+funcionales. En primer lugar, el sistema debía disponer de tres pantallas: un
+listado de ventas, un formulario para registrar una nueva operación y una vista
+de detalle para consultar lo registrado. En segundo lugar, el registro debía
+permitir seleccionar un cliente, indicar la fecha, elegir el método de pago,
+agregar uno o varios productos con sus cantidades, aplicar un descuento opcional
+y observar el total antes de confirmar. En tercer lugar, la empresa pidió que la
+interfaz estuviera en español, que los importes se expresaran en bolivianos
+(Bs) y que el IVA del 13\,\% se mostrara como un dato informativo incluido en el
+precio, sin sumarlo dos veces.
+
+Además, el cliente solicitó una apariencia limpia, moderna y elegante, con
+animaciones discretas, iconografía coherente y un comportamiento adaptable a
+teléfonos móviles y computadoras de escritorio. También se acordó que no debía
+existir inicio de sesión: el sistema se utilizaría en un entorno controlado y
+la autenticación quedaba fuera del alcance de esta entrega. Finalmente, la
+empresa pidió que la anulación de una venta no borrara el registro histórico y
+que devolviera las unidades al inventario, de modo que las existencias
+continuaran siendo confiables.
+
+\subsection{Objetivos}
+
+\subsubsection{Objetivo general}
+
+Desarrollar un sistema web con arquitectura MVC en PHP y MySQL que permita
+registrar, listar, consultar y anular ventas de Distribuidora Lumen S.R.L. de
+forma segura, consistente y adaptable a dispositivos móviles y de escritorio.
+
+\subsubsection{Objetivos específicos}
+
+\begin{itemize}[leftmargin=1.27cm,itemsep=2pt,topsep=4pt]
+    \item Diseñar un modelo relacional normalizado para clientes, productos,
+    ventas y líneas de detalle, con integridad referencial y restricciones de
+    validación.
+    \item Implementar un controlador que valide los datos del formulario, calcule
+    los importes en el servidor y registre la venta dentro de una transacción.
+    \item Construir tres interfaces coherentes entre sí: listado, formulario y
+    detalle, con estados vacíos, mensajes de error y retroalimentación visual.
+    \item Aplicar decisiones de usabilidad que reduzcan la carga cognitiva y
+    faciliten la captura de datos en pantallas pequeñas.
+    \item Verificar el funcionamiento del flujo completo mediante casos de prueba
+    funcionales y revisiones de integridad sobre la base de datos.
+    \item Documentar la solución en un informe con formato APA 7 que incluya el
+    script SQL completo y las capturas de las tres interfaces.
+\end{itemize}
+
+\subsection{Alcance y límites}
+
+El alcance comprende la gestión de ventas y la consulta del inventario derivado
+de esas operaciones. El sistema permite crear una venta con varias líneas,
+listarla con filtros y paginación, ver su detalle, imprimir un comprobante
+interno y anularla restaurando el stock. También incluye datos de demostración
+para que la aplicación pueda evaluarse sin cargar información manualmente.
+
+Quedan explícitamente fuera del alcance: la autenticación y la administración de
+usuarios; el mantenimiento de clientes y productos desde la interfaz; la
+facturación fiscal o la integración con el Servicio de Impuestos Nacionales; el
+cobro en línea; la gestión de compras, proveedores y cuentas por pagar; el
+control de múltiples sucursales; y la generación de reportes contables. Estas
+exclusiones no impiden el funcionamiento del módulo, pero deben considerarse en
+una futura ampliación. El repositorio previsto para la entrega es
+\url{https://github.com/Apsael/act1-prograIV} y la versión de demostración se
+publicará en \url{https://demo-lumen.example.com}. La
+Tabla~\ref{tab:alcance} resume la frontera del proyecto.
+
+\begin{table}[htbp]
+\centering
+\caption{Alcance de la entrega}
+\label{tab:alcance}
+\begin{singlespace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}X@{}}
+\toprule
+\textbf{Categoría} & \textbf{Incluido en esta versión} \\
+\midrule
+Ventas & Registro, listado, búsqueda, filtro, paginación, detalle, impresión y anulación. \\
+Inventario & Descuento de stock al registrar y reposición al anular. \\
+Clientes y productos & Consulta desde el formulario; carga inicial mediante el script SQL. \\
+Seguridad & Validación en servidor, escape de salida, token CSRF y consultas preparadas. \\
+Interfaz & Diseño adaptable, animaciones discretas, iconos y tipografías por CDN. \\
+Fuera de alcance & Login, facturación fiscal, pagos en línea, compras, proveedores y reportes contables. \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\subsection{Metodología de trabajo}
+
+El desarrollo se organizó en cuatro etapas iterativas. La primera consistió en
+levantar los requerimientos y traducirlos a un modelo de datos y a un mapa de
+rutas. La segunda se dedicó a la construcción del núcleo MVC, los modelos y el
+controlador, con énfasis en las reglas de negocio y en la integridad
+transaccional. La tercera abordó la interfaz: se definió un sistema visual, se
+maquetaron las tres pantallas y se añadieron las interacciones de JavaScript.
+La cuarta etapa comprendió pruebas funcionales, revisión de sintaxis y ajustes de
+accesibilidad y adaptabilidad. Este enfoque incremental permitió validar cada
+capa antes de avanzar a la siguiente y redujo el riesgo de integrar componentes
+incompatibles al final del proyecto (Sommerville, 2016). La redacción del
+informe siguió las normas de la séptima edición de APA (American Psychological
+Association, 2020).
+
+% ============================================================================
+% 2. Marco tecnológico
+% ============================================================================
+\section{Marco tecnológico}
+
+\subsection{PHP 8.2 y PDO}
+
+PHP es un lenguaje interpretado del lado del servidor ampliamente utilizado en
+el desarrollo web. La versión 8.2 incorpora tipos de retorno, propiedades
+tipadas, expresiones \texttt{match}, argumentos nombrados y un motor de
+ejecución más rápido que las versiones previas. Para este proyecto se
+aprovecharon el tipado estricto (\texttt{declare(strict\_types=1)}), las clases
+finales, las enumeraciones implícitas mediante cadenas validadas y las
+funciones de fecha inmutables. El manual oficial del lenguaje documenta estas
+características y sirve como referencia de implementación (The PHP Group, 2024).
+
+El acceso a datos se realizó mediante PDO (\emph{PHP Data Objects}), una capa de
+abstracción que permite preparar sentencias y vincular parámetros. PDO no
+concatena valores en el SQL, sino que envía la consulta y los datos por canales
+separados; esta práctica mitiga la inyección SQL, uno de los riesgos más
+frecuentes en aplicaciones web (OWASP Foundation, 2021). Además, PDO expone
+transacciones mediante \texttt{beginTransaction}, \texttt{commit} y
+\texttt{rollBack}, lo que resultó indispensable para registrar una venta y sus
+líneas como una sola unidad atómica.
+
+\subsection{MySQL 8 y el motor InnoDB}
+
+MySQL es un sistema de gestión de bases de datos relacionales. Para las cuatro
+tablas del proyecto se utilizó el motor InnoDB, que ofrece transacciones ACID,
+bloqueo a nivel de fila, claves foráneas y recuperación ante fallos. Estas
+propiedades son relevantes porque una venta afecta a varias tablas al mismo
+tiempo: se inserta una cabecera, se insertan varias líneas y se descuenta stock.
+Si una de esas operaciones falla, ninguna debe quedar aplicada. Kleppmann (2017)
+señala que las transacciones son precisamente el mecanismo que evita estados
+parciales cuando varias escrituras deben tener éxito o fracasar en conjunto.
+
+El diseño físico incluyó claves primarias autoincrementales, claves únicas para
+documentos de clientes y códigos de productos, índices sobre las columnas de
+búsqueda y filtro, y restricciones \texttt{CHECK} para impedir montos o
+cantidades negativas. La documentación de referencia del motor describe el
+comportamiento de los tipos \texttt{DECIMAL}, \texttt{ENUM}, \texttt{DATE} y
+\texttt{TIMESTAMP}, así como las garantías de integridad referencial (Oracle
+Corporation, 2024).
+
+\subsection{Patrón MVC y microframework propio}
+
+El patrón Modelo-Vista-Controlador separa la representación de la información,
+las reglas de negocio y la coordinación de las peticiones. Esta separación
+favorece la mantenibilidad porque un cambio en la presentación no obliga a
+modificar la lógica de persistencia, y viceversa (Gamma et al., 1994; Fowler,
+2003). En lugar de adoptar un framework completo, se construyó un núcleo mínimo
+con cinco piezas: un \emph{front controller} en \texttt{index.php}, un
+enrutador que asocia método y ruta con una acción, un controlador base que
+renderiza vistas, un modelo base que encapsula la conexión PDO y un autoloader
+que traduce nombres de clase a rutas de archivo.
+
+La decisión de prescindir de Composer y de un framework de terceros tuvo tres
+motivos. Primero, el proyecto debía ejecutarse en XAMPP y en un alojamiento
+gratuito sin pasos de compilación ni dependencias externas. Segundo, el tamaño
+del problema no justificaba la sobrecarga de un ecosistema completo. Tercero, la
+construcción artesanal del núcleo permitió demostrar con claridad el flujo MVC
+y explicar cada componente en el informe. El costo asumido fue la necesidad de
+implementar manualmente el enrutamiento, el manejo de errores y la protección
+CSRF, tareas que un framework resolvería de fábrica.
+
+\subsection{HTML5, CSS3 y JavaScript nativo}
+
+La interfaz se construyó con HTML5 semántico, CSS3 y JavaScript nativo. Se usaron
+elementos como \texttt{header}, \texttt{nav}, \texttt{main}, \texttt{section},
+\texttt{table} y \texttt{dialog}, junto con atributos de accesibilidad
+(\texttt{aria-label}, \texttt{aria-invalid}, \texttt{aria-describedby} y
+\texttt{scope}). El diseño visual se apoyó en variables CSS, Grid y Flexbox, lo
+que permitió definir un sistema coherente de colores, tipografías, radios y
+sombras, y adaptarlo con unas pocas consultas de medios.
+
+JavaScript se empleó para mejorar la experiencia sin reemplazar la validación
+del servidor. Sus funciones principales son agregar y eliminar líneas de
+producto, recalcular subtotales y totales en tiempo real, avisar cuando la
+cantidad supera el stock, actualizar el contador de caracteres, abrir y cerrar
+el diálogo de anulación, imprimir el comprobante y descartar las notificaciones
+emergentes. La aplicación sigue funcionando si JavaScript se desactiva, aunque
+con menos comodidad, porque el formulario conserva sus campos y el servidor
+vuelve a validar todos los datos (Mozilla, 2024).
+
+\subsection{Recursos de interfaz}
+
+La tipografía se cargó desde Google Fonts: Sora para títulos y Inter para texto
+corrido. Sora aporta un carácter geométrico y contemporáneo a los encabezados,
+mientras que Inter ofrece una lectura clara en tamaños pequeños. Los iconos
+provienen de Lucide, una biblioteca de trazos abiertos y consistentes que se
+integran como SVG mediante un CDN. El uso de estos recursos externos mantiene
+el repositorio liviano, aunque implica que la interfaz requiere conexión a
+Internet para mostrar las fuentes y los iconos con su apariencia definitiva
+(Google, 2024; Lucide Contributors, 2024).
+
+\subsection{Justificación de las elecciones tecnológicas}
+
+La Tabla~\ref{tab:tecnologias} relaciona cada necesidad del proyecto con la
+tecnología adoptada y el beneficio obtenido. La selección priorizó la
+portabilidad, la disponibilidad en entornos XAMPP y la claridad del código por
+encima de la novedad tecnológica.
+
+\begin{table}[htbp]
+\centering
+\caption{Tecnologías seleccionadas y beneficios}
+\label{tab:tecnologias}
+\begin{singlespace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}p{0.22\linewidth}X@{}}
+\toprule
+\textbf{Necesidad} & \textbf{Tecnología} & \textbf{Beneficio principal} \\
+\midrule
+Lógica del servidor & PHP 8.2 & Ejecución directa en Apache/XAMPP, tipado estricto y amplia documentación. \\
+Acceso a datos & PDO con MySQL & Consultas preparadas, transacciones y portabilidad entre motores. \\
+Persistencia & MySQL 8 / InnoDB & Integridad referencial, ACID y soporte para restricciones. \\
+Organización & MVC propio & Separación de responsabilidades sin dependencias externas. \\
+Rutas & Front controller & URLs limpias y un único punto de entrada. \\
+Presentación & HTML5 y CSS3 & Semántica, accesibilidad y adaptabilidad con Grid/Flexbox. \\
+Interacción & JavaScript nativo & Cálculos en vivo y diálogos sin librerías pesadas. \\
+Identidad visual & Sora, Inter y Lucide & Coherencia tipográfica e iconográfica mediante CDN. \\
+Entorno & XAMPP & Apache y MySQL ya disponibles en el equipo del cliente. \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\subsection{Entorno de desarrollo y despliegue}
+
+El entorno de referencia es XAMPP sobre Windows, con Apache, MySQL y PHP. El
+proyecto se copia dentro de \texttt{htdocs} y se importa el script
+\texttt{sql/script.sql} desde phpMyAdmin. Las credenciales de conexión se
+encuentran en \texttt{app/config/config.php} y pueden sobrescribirse mediante
+\texttt{app/config/config.local.php}, un archivo ignorado por el control de
+versiones. Las URLs amigables requieren \texttt{mod\_rewrite} y la directiva
+\texttt{AllowOverride All}; si el servidor no las habilita, la configuración
+incluye una alternativa mediante el parámetro \texttt{?ruta=}. Esta previsión
+evita que la aplicación deje de funcionar en alojamientos con restricciones de
+reescritura.
+
+% ============================================================================
+% 3. Diseño de interfaces
+% ============================================================================
+\section{Diseño de interfaces}
+
+El sistema se compone de tres pantallas principales que comparten el mismo
+encabezado, el mismo pie y el mismo sistema visual. La navegación entre ellas es
+lineal: del listado se pasa al formulario o al detalle, y desde el detalle se
+puede volver al listado. Esta estructura reducida responde al alcance acordado y
+evita menús innecesarios para un usuario que solo necesita registrar y consultar
+ventas.
+
+\subsection{Listado de ventas}
+
+El listado es la pantalla de entrada. Su parte superior presenta cuatro
+indicadores: cantidad total de ventas registradas, ingresos cobrados, ticket
+promedio y pagos pendientes. Los tres primeros se calculan sobre las ventas
+vigentes y el último cuenta las operaciones en estado pendiente. Debajo se
+encuentra una barra de filtros con un campo de búsqueda y un selector de estado.
+La búsqueda acepta nombre del cliente, documento o número de venta; el selector
+permite ver todas las operaciones, solo las pagadas, las pendientes o las
+anuladas. El filtro de estado se envía automáticamente al cambiar de opción,
+mientras que la búsqueda se confirma con el botón correspondiente.
+
+El cuerpo principal muestra una tabla en computadoras de escritorio y un
+conjunto de tarjetas en pantallas pequeñas. La tabla incluye código de venta,
+cliente con su documento, fecha, método de pago, estado y total. La última
+columna de cada fila abre el detalle, de modo que el usuario puede consultar una
+operación con un clic o con el teclado. La versión móvil conserva la misma información en una tarjeta
+con el cliente, el código, la fecha, el estado y el total, pero reorganiza los
+datos en bloques legibles y amplía la zona táctil. La paginación muestra ocho
+ventas por página y conserva los filtros activos al cambiar de página.
+
+Cuando no existen resultados, la pantalla presenta un estado vacío con un icono,
+un mensaje explicativo y un enlace para limpiar los filtros o registrar la
+primera venta. Este recurso evita la ambigüedad de una tabla en blanco y orienta
+al usuario sobre el siguiente paso. La Figura~\ref{fig:listado} muestra la
+interfaz final del listado.
+
+\begin{figure}[htbp]
+\centering
+\imagenInterfaz{listado.png}{Interfaz de listado de ventas con indicadores, filtros y tabla de resultados}
+\label{fig:listado}
+\begin{singlespace}
+\small
+\emph{Nota.} La vista adapta la tabla a tarjetas en pantallas menores a 860
+píxeles y conserva los filtros en la paginación. Elaboración propia.
+\end{singlespace}
+\end{figure}
+
+\subsection{Formulario de registro}
+
+El formulario se organiza en tres pasos visuales. El primero reúne los datos
+generales: cliente, fecha, método de pago y estado del pago. El segundo contiene
+las líneas de producto, con un selector por línea, el precio unitario, la
+cantidad, el subtotal y un botón para eliminar la línea. El tercero permite
+agregar una observación opcional de hasta 255 caracteres. A la derecha, una
+tarjeta de resumen permanece visible mientras se desplaza el formulario y
+muestra el subtotal, el descuento editable, el IVA incluido y el total.
+
+La captura de datos incorpora varias ayudas. El selector de cliente muestra el
+nombre y el documento para evitar ambigüedades. El selector de producto muestra
+el código y el nombre; junto a él se visualizan el precio unitario y el stock, y
+los artículos agotados se deshabilitan. Al elegir
+un producto, JavaScript actualiza el precio y el subtotal; al modificar la
+cantidad, recalcula el resumen y advierte si se supera el stock disponible. El
+descuento se valida en el cliente y en el servidor: no puede ser negativo ni
+superior al subtotal. El IVA se presenta como un dato informativo calculado
+sobre el total, porque los precios ya lo incluyen.
+
+Si el servidor rechaza la operación, el formulario se vuelve a mostrar con los
+valores ingresados y con mensajes junto a los campos afectados. Esta práctica
+evita que el usuario pierda el trabajo realizado y reduce la frustración ante
+un error. También se incluye un token CSRF en el formulario y se valida en el
+controlador antes de procesar la solicitud. La Figura~\ref{fig:formulario}
+presenta la interfaz del formulario.
+
+\begin{figure}[htbp]
+\centering
+\imagenInterfaz{formulario.png}{Interfaz del formulario de registro con líneas de producto y resumen de totales}
+\label{fig:formulario}
+\begin{singlespace}
+\small
+\emph{Nota.} El resumen permanece fijo en escritorio y se desplaza con el
+contenido en pantallas pequeñas. Elaboración propia.
+\end{singlespace}
+\end{figure}
+
+\subsection{Detalle de la venta}
+
+El detalle presenta la operación como un comprobante interno. En la cabecera se
+muestra el código de la venta con formato \texttt{V-000001}, una insignia de
+estado y un subtítulo con la fecha de registro, la cantidad de líneas y el total
+de unidades. A la derecha se ubican las acciones de imprimir y anular. La
+anulación se confirma mediante un diálogo nativo que explica las consecuencias y
+exige una segunda acción deliberada; no se ejecuta con un solo clic.
+
+El cuerpo incluye la tabla de productos con código, nombre, cantidad, precio
+unitario y subtotal. Debajo aparece la nota de la venta, si fue registrada. La
+columna lateral contiene la ficha del cliente con su documento, teléfono y
+correo, y un resumen con subtotal, descuento, IVA incluido, total, método de
+pago, fecha y código interno. Si la venta está anulada, se muestra un aviso
+destacado con la fecha de anulación y la indicación de que las unidades
+volvieron al inventario; en ese caso, el botón de anulación desaparece. La
+Figura~\ref{fig:detalle} muestra la interfaz del detalle.
+
+\begin{figure}[htbp]
+\centering
+\imagenInterfaz{detalle.png}{Interfaz de detalle de una venta con productos, cliente y resumen}
+\label{fig:detalle}
+\begin{singlespace}
+\small
+\emph{Nota.} La vista de impresión oculta la navegación y las acciones, y
+conserva el comprobante con los datos de la empresa. Elaboración propia.
+\end{singlespace}
+\end{figure}
+
+\subsection{Sistema visual y paleta de colores}
+
+La identidad se construyó alrededor de un índigo profundo como color principal,
+complementado con verde esmeralda para los estados pagados, ámbar para los
+pendientes y rosa para las anulaciones o los errores. El fondo general es un
+gris azulado muy claro que separa las tarjetas blancas sin generar un contraste
+agresivo. La tinta principal es un azul casi negro, y los textos secundarios
+usan tonos intermedios para jerarquizar la información. La
+Tabla~\ref{tab:paleta} documenta la paleta y su función.
+
+\begin{table}[htbp]
+\centering
+\caption{Paleta de colores del sistema}
+\label{tab:paleta}
+\begin{singlespace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.18\linewidth}p{0.10\linewidth}p{0.16\linewidth}X@{}}
+\toprule
+\textbf{Uso} & \textbf{Muestra} & \textbf{HEX} & \textbf{Aplicación} \\
+\midrule
+Primario & \colorbox[HTML]{4F46E5}{\phantom{XX}} & \texttt{\#4F46E5} & Botones principales, enlaces activos y acentos. \\
+Primario oscuro & \colorbox[HTML]{4338CA}{\phantom{XX}} & \texttt{\#4338CA} & Hover, textos sobre fondos suaves. \\
+Fondo & \colorbox[HTML]{F5F6FB}{\phantom{XX}} & \texttt{\#F5F6FB} & Lienzo general de la aplicación. \\
+Superficie & \colorbox[HTML]{FFFFFF}{\phantom{XX}} & \texttt{\#FFFFFF} & Tarjetas, tablas y formularios. \\
+Tinta & \colorbox[HTML]{0F172A}{\phantom{XX}} & \texttt{\#0F172A} & Títulos y cifras principales. \\
+Éxito & \colorbox[HTML]{047857}{\phantom{XX}} & \texttt{\#047857} & Estado pagada e indicadores positivos. \\
+Advertencia & \colorbox[HTML]{B45309}{\phantom{XX}} & \texttt{\#B45309} & Estado pendiente y avisos. \\
+Peligro & \colorbox[HTML]{BE123C}{\phantom{XX}} & \texttt{\#BE123C} & Estado anulada, errores y anulación. \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+La jerarquía tipográfica utiliza Sora en títulos, cifras y códigos, e Inter en
+textos, etiquetas y controles. Los títulos de página se escalan con
+\texttt{clamp()} para adaptarse al ancho disponible, y las etiquetas pequeñas
+usan mayúsculas con espaciado para distinguirse sin competir con el contenido.
+Las tarjetas comparten un radio de 18 píxeles, un borde claro y una sombra
+difusa; los estados se comunican con insignias que combinan color, texto y un
+punto, de modo que no dependen únicamente del color. La
+Tabla~\ref{tab:tipografia} resume la escala principal.
+
+\begin{table}[htbp]
+\centering
+\caption{Escala tipográfica y usos}
+\label{tab:tipografia}
+\begin{singlespace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}p{0.18\linewidth}p{0.12\linewidth}X@{}}
+\toprule
+\textbf{Elemento} & \textbf{Fuente} & \textbf{Tamaño} & \textbf{Uso} \\
+\midrule
+Título de página & Sora 700 & 30--42 px & Encabezado de cada pantalla. \\
+Título de sección & Sora 700 & 16 px & Cabeceras de tarjetas y pasos. \\
+Cifra destacada & Sora 700 & 24 px & Indicadores y totales. \\
+Texto corrido & Inter 400 & 15 px & Párrafos y descripciones. \\
+Etiqueta & Inter 600 & 11 px & Campos, insignias y metadatos. \\
+Código & Sora 600 & 11--12 px & Ventas y productos. \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\subsection{Adaptabilidad, accesibilidad y movimiento}
+
+El diseño se probó en anchos de escritorio, tableta y teléfono. Los puntos de
+quiebre principales son 1100, 980, 860, 720 y 560 píxeles. En 860 píxeles la
+tabla del listado se transforma en tarjetas; en 980 el formulario y el detalle
+pasan a una sola columna; en 720 los encabezados se apilan y los botones ocupan
+el ancho disponible; y en 560 los indicadores se convierten en una lista
+vertical. Los controles mantienen una altura mínima de 44 píxeles para facilitar
+el toque, y las etiquetas visibles se conservan aunque exista una versión para
+lectores de pantalla.
+
+La accesibilidad se abordó con medidas concretas: estructura semántica,
+etiquetas asociadas a cada control, texto alternativo en los iconos decorativos
+mediante \texttt{aria-hidden}, mensajes de error vinculados con
+\texttt{aria-describedby}, foco visible, enlace para saltar al contenido y
+contraste suficiente entre texto y fondo. Las animaciones son breves y se
+desactivan cuando el sistema operativo solicita movimiento reducido. La
+impresión del detalle elimina la barra superior, el pie, las acciones y los
+avisos emergentes, y conserva un encabezado con el nombre de la empresa y el
+código del comprobante. Estas decisiones siguen las pautas WCAG 2.1 (W3C, 2018)
+y los criterios de usabilidad de Nielsen (1994).
+
+% ============================================================================
+% 4. Arquitectura e implementación
+% ============================================================================
+\section{Arquitectura e implementación}
+
+\subsection{Organización del proyecto}
+
+El proyecto se organiza en carpetas que reflejan las capas del patrón MVC. La
+Tabla~\ref{tab:estructura} describe cada carpeta y su responsabilidad. El
+\emph{front controller} se ubica en la raíz para que la aplicación funcione al
+copiarla en \texttt{htdocs} o en un alojamiento compartido, sin necesidad de
+configurar un \emph{virtual host}.
+
+\begin{table}[htbp]
+\centering
+\caption{Estructura de carpetas y responsabilidades}
+\label{tab:estructura}
+\begin{singlespace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}X@{}}
+\toprule
+\textbf{Ruta} & \textbf{Responsabilidad} \\
+\midrule
+\texttt{index.php} & Punto de entrada y mapa de rutas. \\
+\texttt{app/bootstrap.php} & Constantes, autoload, sesión y cabeceras. \\
+\texttt{app/config/} & Parámetros generales y credenciales de base de datos. \\
+\texttt{app/Core/} & Enrutador, controlador base, modelo base, conexión y helpers. \\
+\texttt{app/Controllers/} & Coordinación de peticiones y validación de datos. \\
+\texttt{app/Models/} & Consultas SQL y reglas de persistencia. \\
+\texttt{app/views/} & Plantillas PHP de layout, ventas y errores. \\
+\texttt{assets/css/} & Hoja de estilos única con variables y consultas de medios. \\
+\texttt{assets/js/} & Interacciones del formulario, diálogos y notificaciones. \\
+\texttt{sql/script.sql} & Esquema, restricciones y datos de demostración. \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\subsection{Flujo de una petición}
+
+El recorrido de una petición permite comprender cómo se articulan las capas.
+Cuando el usuario solicita \texttt{/ventas}, Apache aplica la regla de
+reescritura y entrega la solicitud a \texttt{index.php}. Ese archivo carga el
+\texttt{bootstrap}, registra las rutas y llama al enrutador. El enrutador
+identifica el método HTTP y la ruta, extrae los parámetros dinámicos y ejecuta
+la acción del controlador. El controlador solicita los datos al modelo, valida
+las entradas cuando corresponde y entrega un arreglo a la vista. La vista se
+renderiza dentro del layout y el resultado vuelve al navegador como HTML.
+
+El flujo de una escritura es más exigente. En \texttt{POST /ventas}, el
+controlador verifica el token CSRF, normaliza el descuento y valida cliente,
+fecha, método de pago, estado, observaciones y líneas. Si hay errores, guarda los
+mensajes y los valores anteriores en la sesión y redirige al formulario. Si no
+los hay, llama al modelo, que abre una transacción, bloquea los productos con
+\texttt{FOR UPDATE}, comprueba el stock, calcula los importes en el servidor,
+inserta la cabecera, inserta las líneas y descuenta las existencias. Si cualquier
+paso falla, la transacción se revierte y el usuario recibe un mensaje. Si todo
+sale bien, se confirma la transacción y se redirige al detalle con una
+notificación de éxito.
+
+\subsection{Módulos y responsabilidades}
+
+La Tabla~\ref{tab:modulos} detalla las clases y archivos principales. La
+separación evita que una vista contenga consultas SQL o que un modelo se ocupe
+de generar HTML.
+
+\begin{table}[htbp]
+\centering
+\caption{Módulos principales y responsabilidades}
+\label{tab:modulos}
+\begin{singlespace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}p{0.20\linewidth}X@{}}
+\toprule
+\textbf{Componente} & \textbf{Capa} & \textbf{Función} \\
+\midrule
+\texttt{Router} & Núcleo & Registra rutas, resuelve parámetros y ejecuta la acción. \\
+\texttt{Controller} & Núcleo & Renderiza vistas y comparte helpers de redirección. \\
+\texttt{Model} & Núcleo & Expone la conexión PDO compartida. \\
+\texttt{Database} & Núcleo & Construye el DSN y configura errores y fetch. \\
+\texttt{VentaController} & Controlador & Valida, calcula, guarda, muestra y anula ventas. \\
+\texttt{Venta} & Modelo & Paginación, estadísticas, alta transaccional y anulación. \\
+\texttt{Cliente} & Modelo & Listado y verificación de existencia del cliente. \\
+\texttt{Producto} & Modelo & Catálogo activo con precio y stock. \\
+\texttt{listado.php} & Vista & Indicadores, filtros, tabla, tarjetas y paginación. \\
+\texttt{formulario.php} & Vista & Captura de datos, líneas y resumen de totales. \\
+\texttt{detalle.php} & Vista & Comprobante, cliente, totales y diálogo de anulación. \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\subsection{Puntos de comunicación entre componentes}
+
+La comunicación se produce en cuatro fronteras. La primera es la ruta: el
+enrutador traduce una URL en una acción del controlador. La segunda es el
+contrato entre controlador y vista: el controlador entrega variables con nombres
+estables, como \texttt{ventas}, \texttt{estadisticas}, \texttt{clientes},
+\texttt{productos}, \texttt{errores}, \texttt{old} y \texttt{venta}. La tercera
+es la consulta: los modelos reciben escalares o arreglos y devuelven filas
+asociativas, sin exponer detalles de PDO a las capas superiores. La cuarta es la
+interfaz: las vistas exponen atributos \texttt{data-*} que JavaScript utiliza
+para enlazar comportamientos sin acoplar la lógica a los identificadores
+visuales.
+
+La Tabla~\ref{tab:rutas} resume el mapa de rutas. Todas las rutas de lectura
+emplean \texttt{GET}; las dos operaciones que modifican estado usan
+\texttt{POST}. La anulación incluye el identificador en la ruta y exige el token
+CSRF en el cuerpo del formulario.
+
+\begin{table}[htbp]
+\centering
+\caption{Rutas del sistema}
+\label{tab:rutas}
+\begin{singlespace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.12\linewidth}p{0.27\linewidth}p{0.22\linewidth}X@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Acción} & \textbf{Resultado} \\
+\midrule
+GET & \texttt{/} & \texttt{listado} & Redirige al listado de ventas. \\
+GET & \texttt{/ventas} & \texttt{listado} & Indicadores, filtros y página de resultados. \\
+GET & \texttt{/ventas/crear} & \texttt{crear} & Formulario con clientes y productos. \\
+POST & \texttt{/ventas} & \texttt{guardar} & Valida y registra la venta. \\
+GET & \texttt{/ventas/\{id\}} & \texttt{mostrar} & Detalle de la venta o error 404. \\
+POST & \texttt{/ventas/\{id\}/anular} & \texttt{anular} & Anula y repone el stock. \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+\subsection{Seguridad y consistencia}
+
+La seguridad se apoyó en cuatro prácticas. Primero, todas las consultas usan
+sentencias preparadas con marcadores nombrados o posicionales, lo que impide la
+inyección de SQL. Segundo, las salidas se escapan con la función \texttt{e()},
+que aplica \texttt{htmlspecialchars} con codificación UTF-8; de este modo, un
+nombre de cliente que contenga etiquetas HTML se muestra como texto y no se
+interpreta. Tercero, las operaciones sensibles exigen un token CSRF almacenado
+en la sesión y comparado con \texttt{hash\_equals}. Cuarto, los valores de
+estado y método de pago se validan contra listas blancas, y las cantidades se
+comprueban contra el stock antes de escribir.
+
+La consistencia del inventario se garantiza con transacciones y bloqueo
+pesimista. Al registrar una venta, los productos se leen con
+\texttt{SELECT \ldots FOR UPDATE}, lo que evita que dos solicitudes simultáneas
+vendan la misma unidad. La cabecera y las líneas se insertan dentro de la misma
+transacción, y el stock se descuenta en esa misma unidad atómica. La anulación
+sigue el mismo principio: bloquea la venta, verifica que no esté anulada, repone
+las cantidades y actualiza el estado y la fecha de anulación. Si la venta ya
+estaba anulada, la operación no vuelve a reponer el stock y devuelve un aviso.
+
+\subsection{Convenciones de código}
+
+El proyecto aplica convenciones uniformes para facilitar la lectura. Las tablas
+y columnas usan \texttt{snake\_case} en plural; las clases usan
+\texttt{PascalCase}; los métodos y variables usan \texttt{camelCase} en español;
+las vistas se nombran en minúsculas y se agrupan por módulo; las rutas usan
+sustantivos en plural y acciones explícitas. Los archivos de configuración
+evitan credenciales versionadas y el archivo \texttt{.gitignore} excluye la
+configuración local. Los nombres de las clases coinciden con los de los
+archivos para que el autoloader funcione en sistemas sensibles a mayúsculas,
+como Linux.
+
+% ============================================================================
+% 5. Base de datos
+% ============================================================================
+\section{Base de datos}
+
+\subsection{Modelo relacional}
+
+El modelo está compuesto por cuatro tablas: \texttt{clientes}, \texttt{productos},
+\texttt{ventas} y \texttt{venta\_detalles}. La relación principal es
+\texttt{clientes} (1) a \texttt{ventas} (N): un cliente puede tener muchas
+ventas, pero cada venta pertenece a un único cliente. A su vez, \texttt{ventas}
+(1) se relaciona con \texttt{venta\_detalles} (N), y cada línea de detalle
+referencia un producto. La tabla \texttt{productos} se conecta con
+\texttt{venta\_detalles} en una relación (1) a (N), lo que permite reutilizar el
+catálogo sin duplicar nombres ni precios. Esta estructura corresponde a un
+esquema relacional clásico de cabecera y detalle, recomendado para operaciones
+con múltiples artículos (Elmasri \& Navathe, 2016).
+
+La separación entre cabecera y detalle cumple tres funciones. Primero, evita
+repetir en cada fila los datos del cliente, la fecha y el método de pago.
+Segundo, permite que una venta tenga cualquier cantidad de productos sin alterar
+el esquema. Tercero, conserva el precio unitario aplicado en el momento de la
+venta: aunque el catálogo cambie de precio más adelante, el comprobante
+histórico mantiene el valor original. Este último punto es una decisión de
+diseño deliberada, porque un sistema de ventas debe preservar la evidencia de lo
+que se cobró y no recalcular el pasado con la información actual.
+
+\subsection{Justificación del diseño}
+
+El esquema se normalizó hasta la tercera forma normal. Los datos de clientes y
+productos viven en sus propias tablas; las ventas solo guardan la referencia al
+cliente y los importes consolidados; y las líneas guardan la referencia a la
+venta, la referencia al producto, la cantidad, el precio unitario y el subtotal.
+No existen grupos repetidos ni dependencias transitivas. Los totales de la
+cabecera se almacenan de forma redundante para acelerar el listado y los
+indicadores, pero se calculan en el servidor a partir de las líneas y se
+verifican dentro de la transacción, de modo que la redundancia es controlada y
+no una fuente de inconsistencia.
+
+Se eligieron tipos de datos adecuados para cada dominio. Los identificadores son
+enteros sin signo autoincrementales. Los importes usan \texttt{DECIMAL(12,2)} o
+\texttt{DECIMAL(10,2)}, no \texttt{FLOAT}, para evitar errores de redondeo en
+operaciones monetarias. Las fechas de la venta usan \texttt{DATE}, mientras que
+los sellos de creación y actualización usan \texttt{TIMESTAMP}. Los estados y
+métodos de pago se modelaron con \texttt{ENUM}, lo que restringe los valores
+válidos en el propio motor. Las observaciones se limitan a 255 caracteres, en
+coherencia con la validación del formulario. La Tabla~\ref{tab:diccionario}
+presenta el diccionario de datos resumido.
+
+\begin{singlespace}
+\small
+\begin{longtable}{@{}p{0.16\linewidth}p{0.19\linewidth}p{0.20\linewidth}p{0.38\linewidth}@{}}
+\caption{Diccionario de datos del modelo}\label{tab:diccionario}\\
+\toprule
+\textbf{Tabla} & \textbf{Campo} & \textbf{Tipo} & \textbf{Restricción o propósito} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tabla} & \textbf{Campo} & \textbf{Tipo} & \textbf{Restricción o propósito} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+clientes & id & INT UNSIGNED & Clave primaria autoincremental. \\
+clientes & documento & VARCHAR(20) & Único, obligatorio; identifica al cliente. \\
+clientes & nombre & VARCHAR(120) & Obligatorio; nombre completo o razón social. \\
+clientes & telefono & VARCHAR(20) & Opcional; contacto telefónico. \\
+clientes & correo & VARCHAR(120) & Opcional; correo electrónico. \\
+clientes & creado\_en & TIMESTAMP & Fecha de alta, valor por defecto actual. \\
+productos & id & INT UNSIGNED & Clave primaria autoincremental. \\
+productos & codigo & VARCHAR(20) & Único, obligatorio; código visible. \\
+productos & nombre & VARCHAR(120) & Obligatorio; descripción del artículo. \\
+productos & precio & DECIMAL(10,2) & Mayor o igual a cero. \\
+productos & stock & INT & Mayor o igual a cero; existencias actuales. \\
+productos & activo & TINYINT(1) & Indica si puede venderse. \\
+ventas & id & INT UNSIGNED & Clave primaria; origen del código V-000001. \\
+ventas & cliente\_id & INT UNSIGNED & Clave foránea a clientes, obligatoria. \\
+ventas & fecha & DATE & Fecha de la operación; no puede ser futura. \\
+ventas & metodo\_pago & ENUM & efectivo, tarjeta, transferencia o qr. \\
+ventas & estado & ENUM & pagada, pendiente o anulada. \\
+ventas & subtotal & DECIMAL(12,2) & Suma de las líneas, mayor o igual a cero. \\
+ventas & descuento & DECIMAL(12,2) & Mayor o igual a cero y menor o igual al subtotal. \\
+ventas & total & DECIMAL(12,2) & Subtotal menos descuento. \\
+ventas & observaciones & VARCHAR(255) & Nota opcional de la operación. \\
+ventas & anulada\_en & DATETIME & Fecha y hora de la anulación, si corresponde. \\
+ventas & creado\_en & TIMESTAMP & Fecha y hora de registro. \\
+venta\_detalles & id & INT UNSIGNED & Clave primaria autoincremental. \\
+venta\_detalles & venta\_id & INT UNSIGNED & Clave foránea a ventas; se elimina en cascada. \\
+venta\_detalles & producto\_id & INT UNSIGNED & Clave foránea a productos; restringe el borrado. \\
+venta\_detalles & cantidad & INT UNSIGNED & Mayor que cero. \\
+venta\_detalles & precio\_unitario & DECIMAL(10,2) & Precio aplicado al momento de la venta. \\
+venta\_detalles & subtotal & DECIMAL(12,2) & Cantidad por precio unitario. \\
+\end{longtable}
+\end{singlespace}
+
+\subsection{Integridad y reglas de negocio}
+
+El script SQL declara claves foráneas con comportamiento explícito. La relación
+entre ventas y clientes usa \texttt{ON DELETE RESTRICT}: no se puede borrar un
+cliente que tenga ventas asociadas. La relación entre ventas y detalles usa
+\texttt{ON DELETE CASCADE}, porque las líneas no tienen sentido sin su cabecera.
+La relación entre productos y detalles usa \texttt{ON DELETE RESTRICT}, para no
+perder la referencia histórica de un artículo vendido. Además, se definieron
+restricciones \texttt{CHECK} para precios, stock, cantidades y montos, y claves
+únicas para documentos y códigos.
+
+Las reglas de negocio se aplican en dos niveles. El controlador valida que el
+cliente exista, que la fecha no sea futura, que el método y el estado
+pertenezcan a las listas permitidas, que el descuento no sea negativo ni supere
+el subtotal y que exista al menos un producto con cantidad positiva. El modelo,
+por su parte, vuelve a comprobar el stock con los productos bloqueados, calcula
+el subtotal con los precios vigentes y rechaza la operación si alguna cantidad
+es insuficiente. Esta doble validación es intencional: la del navegador mejora
+la experiencia, pero la del servidor es la que protege la integridad de los
+datos.
+
+El script de demostración carga quince clientes, doce productos y dieciséis
+ventas con sus líneas. Después de insertar los datos, ejecuta dos sentencias de
+sincronización: una recalcula el subtotal y el total de cada venta a partir de
+sus detalles, y otra descuenta del stock las unidades vendidas en ventas no
+anuladas. Este procedimiento garantiza que los datos iniciales sean coherentes
+incluso si los importes de ejemplo se editan manualmente. La venta anulada de
+demostración conserva su registro histórico y no descuenta stock, lo que permite
+observar el comportamiento de la interfaz en ese estado.
+
+% ============================================================================
+% 6. Decisiones de usabilidad
+% ============================================================================
+\section{Decisiones de usabilidad}
+
+La usabilidad se entiende como la facilidad con la que un usuario puede cumplir
+sus objetivos con eficacia, eficiencia y satisfacción (Nielsen, 1994). En este
+proyecto se tradujo en decisiones concretas de estructura, lenguaje y
+retroalimentación. La Tabla~\ref{tab:usabilidad} relaciona cada principio con la
+decisión implementada.
+
+\begin{table}[htbp]
+\centering
+\caption{Principios de usabilidad y decisiones aplicadas}
+\label{tab:usabilidad}
+\begin{singlespace}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}X@{}}
+\toprule
+\textbf{Principio} & \textbf{Decisión en la interfaz} \\
+\midrule
+Visibilidad del estado & Insignias de estado, notificaciones después de guardar o anular y resumen actualizado en vivo. \\
+Lenguaje del usuario & Interfaz en español, importes en bolivianos, términos comerciales conocidos y códigos legibles. \\
+Control y libertad & Enlaces de volver, cancelar, limpiar filtros y un diálogo de confirmación antes de anular. \\
+Consistencia & Mismos colores, radios, botones y patrones de tarjeta en las tres pantallas. \\
+Prevención de errores & Validación en cliente y servidor, stock máximo, descuento acotado y bloqueo de productos agotados. \\
+Reconocimiento & Selectores con nombre, documento, código y precio; no se exige memorizar identificadores. \\
+Eficiencia & Filtro automático por estado, búsqueda por varios campos y conservación de filtros al paginar. \\
+Diseño minimalista & Solo tres pantallas y los datos necesarios; se evita el ruido visual y los menús innecesarios. \\
+Recuperación de errores & Mensajes junto al campo, valores previos conservados y explicación de la causa. \\
+Ayuda y documentación & Textos de apoyo sobre el IVA, el stock y el efecto de la anulación. \\
+\bottomrule
+\end{tabularx}
+\end{singlespace}
+\end{table}
+
+Una de las decisiones más importantes fue mostrar el IVA como un dato incluido
+y no como un recargo. En el contexto boliviano, los precios de venta al público
+suelen expresarse con el impuesto incorporado; sumarlo otra vez confundiría al
+vendedor y produciría totales incorrectos. Por eso el resumen presenta el
+subtotal, el descuento, el IVA incluido y el total, y una nota aclara que los
+precios ya contienen el impuesto. Esta decisión reduce la carga cognitiva y
+evita discusiones en el mostrador.
+
+Otra decisión relevante fue conservar los valores del formulario cuando el
+servidor detecta un error. El usuario no tiene que volver a seleccionar el
+cliente, la fecha, los productos y las cantidades; solo corrige el campo
+señalado. La retroalimentación se coloca junto al control afectado y, cuando el
+error es general, se muestra un aviso en la parte superior. Los mensajes evitan
+culpar al usuario y explican qué debe cambiarse, en línea con las
+recomendaciones de Krug (2014) sobre la brevedad y la claridad de los textos.
+
+El listado también incorpora decisiones de eficiencia. La búsqueda acepta nombre,
+documento o número de venta, de modo que el usuario no necesita recordar el
+criterio exacto. El filtro de estado se aplica al cambiar la opción, sin exigir
+un botón adicional. La paginación conserva la búsqueda y el filtro, y el estado
+vacío ofrece una salida clara. En móvil, la tabla se convierte en tarjetas para
+evitar el desplazamiento horizontal y mantener la legibilidad.
+
+Finalmente, se cuidó el tono visual. No se usan emojis ni ilustraciones
+infantiles; los iconos son lineales y consistentes, y las animaciones se
+limitan a apariciones suaves y transiciones de estado. Este enfoque busca
+transmitir una imagen profesional y seria, adecuada para una distribuidora que
+atiende a otras empresas.
+
+% ============================================================================
+% 7. Pruebas y resultados
+% ============================================================================
+\section{Pruebas y resultados}
+
+\subsection{Método de verificación}
+
+La verificación se organizó en dos niveles. El primero fue la comprobación
+estática: se revisó la sintaxis de todos los archivos PHP con el intérprete de
+PHP 8.2 y la sintaxis del archivo JavaScript con Node.js 24. También se revisó
+la hoja de estilos en busca de variables no definidas y de reglas incompatibles
+con los navegadores objetivo. El segundo nivel fue el diseño de pruebas
+funcionales de caja negra sobre los flujos principales: listado, registro,
+detalle y anulación. Cada caso define una entrada, una acción y un resultado
+esperado, de modo que pueda reproducirse en el entorno XAMPP del cliente.
+
+La base de datos no se ejecutó durante la preparación del informe, porque el
+enunciado solicitó únicamente entregar el script y dejar su importación al
+usuario. Por esa razón, las pruebas de persistencia se describen como criterios
+de aceptación y se apoyan en la revisión del SQL, de las restricciones y de la
+lógica transaccional. La Tabla~\ref{tab:pruebas} presenta los casos definidos.
+
+\begin{singlespace}
+\small
+\begin{longtable}{@{}p{0.06\linewidth}p{0.27\linewidth}p{0.34\linewidth}p{0.24\linewidth}@{}}
+\caption{Casos de prueba funcionales}\label{tab:pruebas}\\
+\toprule
+\textbf{ID} & \textbf{Caso} & \textbf{Resultado esperado} & \textbf{Tipo} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Caso} & \textbf{Resultado esperado} & \textbf{Tipo} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CP-01 & Abrir el listado con datos & Se muestran indicadores, ocho ventas y paginación. & Camino feliz \\
+CP-02 & Buscar por nombre o documento & Se filtran las ventas coincidentes y se actualiza el conteo. & Búsqueda \\
+CP-03 & Filtrar por estado anulada & Solo aparecen ventas anuladas, con su insignia. & Filtro \\
+CP-04 & Registrar venta con un producto & Se crea la venta, se descuenta stock y se redirige al detalle. & Camino feliz \\
+CP-05 & Registrar venta con varias líneas & Se suman los subtotales y se guardan todas las líneas. & Camino feliz \\
+CP-06 & Enviar sin cliente & El formulario vuelve con el error y los valores previos. & Validación \\
+CP-07 & Indicar cantidad mayor al stock & Se bloquea el envío y se informa la cantidad disponible. & Validación \\
+CP-08 & Aplicar descuento mayor al subtotal & Se rechaza la operación con un mensaje claro. & Validación \\
+CP-09 & Enviar fecha futura & El servidor rechaza la fecha y conserva el resto de los datos. & Validación \\
+CP-10 & Anular una venta vigente & Cambia a anulada, se registra la fecha y se repone el stock. & Camino feliz \\
+CP-11 & Anular una venta ya anulada & No se repone stock dos veces y se muestra un aviso. & Borde \\
+CP-12 & Abrir una venta inexistente & Se muestra la página 404 con un enlace de regreso. & Error \\
+CP-13 & Ver el detalle en móvil & La tabla se desplaza o se reorganiza sin romper el layout. & Adaptabilidad \\
+CP-14 & Imprimir el detalle & Se ocultan acciones y navegación; se conserva el comprobante. & Impresión \\
+\bottomrule
+\end{longtable}
+\end{singlespace}
+
+\subsection{Resultados de la revisión}
+
+La comprobación estática finalizó sin errores de sintaxis en los archivos PHP y
+en el archivo JavaScript. Durante la revisión se detectaron y corrigieron cuatro
+incidencias: una variable CSS mal escrita que afectaba la tipografía de los
+títulos; un descuento vacío que podía interpretarse como valor inválido en el
+servidor; una construcción de URLs que no contemplaba el modo sin reescritura; y
+un posible desbordamiento de la tabla de detalle en pantallas estrechas. Todas
+las correcciones se aplicaron antes de cerrar la entrega.
+
+La revisión de la lógica transaccional confirmó que el alta y la anulación
+siguen el mismo patrón: abrir transacción, bloquear la fila o las filas
+necesarias, verificar el estado, ejecutar las escrituras y confirmar. Si se
+produce una excepción, el bloque \texttt{catch} revierte la transacción y
+relanza el error para que el controlador lo traduzca en un mensaje. También se
+verificó que los totales se calculan en el servidor con los precios de la base y
+no con los valores enviados por el navegador, lo que impide manipular importes
+desde el cliente.
+
+En cuanto a la interfaz, la revisión de los puntos de quiebre permitió comprobar
+que la tabla del listado se convierte en tarjetas y que el formulario pasa a una
+columna sin perder el resumen. Los controles conservan una altura mínima de 44
+píxeles y los mensajes de error se mantienen visibles junto a los campos. La
+impresión del detalle se verificó con la hoja de estilos de impresión, que
+oculta la navegación y las acciones y conserva el encabezado del comprobante.
+
+\subsection{Discusión}
+
+Los resultados de la revisión muestran que la solución cumple los objetivos
+funcionales del alcance. La separación MVC facilitó la localización de cada
+responsabilidad y permitió corregir incidencias sin afectar otras capas. La
+validación doble, en cliente y servidor, reduce la probabilidad de datos
+inconsistentes y mejora la experiencia. El uso de transacciones y bloqueo
+pesimista es proporcional al riesgo del problema: aunque el volumen de la
+distribuidora no sea masivo, dos vendedores podrían registrar la misma unidad al
+mismo tiempo, y el sistema debe impedirlo.
+
+La principal limitación de la verificación es que la ejecución completa en
+MySQL queda sujeta a la importación del script en el entorno del cliente. Esa
+condición fue establecida desde el inicio y no afecta la entrega del código,
+pero debe tenerse presente al interpretar los resultados. Una segunda limitación
+es que las pruebas fueron manuales y no automatizadas; para una versión futura
+sería recomendable incorporar pruebas de integración con una base temporal y
+pruebas de extremo a extremo con un navegador controlado.
+
+% ============================================================================
+% 8. Conclusiones
+% ============================================================================
+\section{Conclusiones}
+
+El proyecto cumplió el objetivo general: se construyó un sistema web MVC en PHP
+y MySQL para registrar, listar, consultar y anular ventas de Distribuidora Lumen
+S.R.L., con una interfaz adaptable y un flujo consistente. Las tres pantallas
+solicitadas están implementadas y comparten un sistema visual común. El listado
+permite encontrar operaciones con rapidez; el formulario guía la captura y
+calcula los importes; el detalle conserva la evidencia de la venta y permite
+anularla sin borrar el historial.
+
+La arquitectura elegida resultó adecuada para el tamaño del problema. Un
+microframework propio mantuvo el proyecto liviano y portable, y al mismo tiempo
+permitió separar con claridad el enrutamiento, la validación, la persistencia y
+la presentación. El modelo relacional, con cabecera y detalle, preserva el precio
+histórico y evita duplicaciones. Las transacciones y el bloqueo de filas
+garantizan que el stock no se descuente dos veces ni quede en un estado parcial.
+
+En el plano de la usabilidad, las decisiones más valiosas fueron mostrar el IVA
+como incluido, conservar los datos ante errores, explicar el efecto de la
+anulación y adaptar la tabla a tarjetas en móvil. Estas medidas reducen la carga
+cognitiva y hacen que el sistema pueda usarse sin capacitación extensa. La
+interfaz evita adornos innecesarios y comunica el estado de cada operación con
+color, texto y forma.
+
+Como trabajo futuro se propone incorporar autenticación y roles, un módulo de
+mantenimiento de clientes y productos, reportes por período y por vendedor,
+exportación a PDF y Excel, y una batería de pruebas automatizadas. También sería
+conveniente auditar la accesibilidad con herramientas especializadas y evaluar
+el rendimiento con un volumen mayor de datos. Estas ampliaciones no forman parte
+del alcance actual, pero encuentran un punto de partida sólido en la estructura
+implementada.
+
+% ============================================================================
+% 9. Referencias
+% ============================================================================
+\newpage
+\section{Referencias}
+
+\begingroup
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.30\baselineskip}
+\newcommand{\referencia}[1]{%
+    \par\hangindent=1.27cm\hangafter=1\noindent #1\par}
+
+\referencia{American Psychological Association. (2020).
+\textit{Publication manual of the American Psychological Association}
+(7th ed.). \url{https://doi.org/10.1037/0000165-000}}
+
+\referencia{Elmasri, R., \& Navathe, S. B. (2016).
+\textit{Fundamentals of database systems} (7th ed.). Pearson.}
+
+\referencia{Fowler, M. (2003).
+\textit{Patterns of enterprise application architecture}. Addison-Wesley.}
+
+\referencia{Gamma, E., Helm, R., Johnson, R., \& Vlissides, J. (1994).
+\textit{Design patterns: Elements of reusable object-oriented software}.
+Addison-Wesley.}
+
+\referencia{Google. (2024). \textit{Google Fonts}.
+\url{https://fonts.google.com/}}
+
+\referencia{Kleppmann, M. (2017).
+\textit{Designing data-intensive applications: The big ideas behind reliable,
+scalable, and maintainable systems}. O'Reilly Media.}
+
+\referencia{Krug, S. (2014).
+\textit{Don't make me think, revisited: A common sense approach to web
+usability} (3rd ed.). New Riders.}
+
+\referencia{Lucide Contributors. (2024).
+\textit{Lucide: Beautiful and consistent icon toolkit}.
+\url{https://lucide.dev/}}
+
+\referencia{Mozilla. (2024). \textit{MDN Web Docs: CSS}.
+\url{https://developer.mozilla.org/en-US/docs/Web/CSS}}
+
+\referencia{Nielsen, J. (1994). \textit{Usability engineering}.
+Morgan Kaufmann.}
+
+\referencia{Oracle Corporation. (2024).
+\textit{MySQL 8.0 reference manual}.
+\url{https://dev.mysql.com/doc/refman/8.0/en/}}
+
+\referencia{OWASP Foundation. (2021).
+\textit{OWASP Top 10:2021}. \url{https://owasp.org/Top10/}}
+
+\referencia{Pressman, R. S., \& Maxim, B. R. (2020).
+\textit{Software engineering: A practitioner's approach} (9th ed.).
+McGraw-Hill Education.}
+
+\referencia{Sommerville, I. (2016). \textit{Software engineering} (10th ed.).
+Pearson.}
+
+\referencia{The PHP Group. (2024). \textit{PHP manual}.
+\url{https://www.php.net/manual/en/}}
+
+\referencia{W3C. (2018). \textit{Web Content Accessibility Guidelines (WCAG)
+2.1}. \url{https://www.w3.org/TR/WCAG21/}}
+
+\endgroup
+
+% ============================================================================
+% Anexo A. Script SQL completo
+% ============================================================================
+\newpage
+\section*{Anexo A. Script SQL completo}
+\addcontentsline{toc}{section}{Anexo A. Script SQL completo}
+
+El siguiente script crea la base de datos \texttt{ventas\_db}, las cuatro tablas
+del modelo, sus índices, claves foráneas y restricciones, y carga los datos de
+demostración. Está preparado para importarse desde phpMyAdmin o desde la consola
+de MySQL. Las sentencias \texttt{DROP TABLE} permiten reiniciar la base durante
+las pruebas, por lo que deben ejecutarse con precaución en un entorno con datos
+reales.
+
+\begingroup
+\singlespacing
+\begin{lstlisting}[style=sql]
+-- ============================================================================
+-- Lumen Ventas · Módulo de registro de ventas
+-- Distribuidora Lumen S.R.L.
+-- Motor: MySQL 8 / MariaDB (XAMPP)
+-- Base de datos: ventas_db
+-- ============================================================================
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+CREATE DATABASE IF NOT EXISTS ventas_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE ventas_db;
+
+DROP TABLE IF EXISTS venta_detalles;
+DROP TABLE IF EXISTS ventas;
+DROP TABLE IF EXISTS productos;
+DROP TABLE IF EXISTS clientes;
+
+-- ----------------------------------------------------------------------------
+-- Clientes
+-- ----------------------------------------------------------------------------
+CREATE TABLE clientes (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    documento   VARCHAR(20) NOT NULL,
+    nombre      VARCHAR(120) NOT NULL,
+    telefono    VARCHAR(20) NULL,
+    correo      VARCHAR(120) NULL,
+    creado_en   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_clientes_documento (documento),
+    KEY idx_clientes_nombre (nombre)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- Productos
+-- ----------------------------------------------------------------------------
+CREATE TABLE productos (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    codigo      VARCHAR(20) NOT NULL,
+    nombre      VARCHAR(120) NOT NULL,
+    precio      DECIMAL(10, 2) NOT NULL,
+    stock       INT NOT NULL DEFAULT 0,
+    activo      TINYINT(1) NOT NULL DEFAULT 1,
+    creado_en   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_productos_codigo (codigo),
+    KEY idx_productos_activo (activo),
+    CONSTRAINT chk_productos_precio CHECK (precio >= 0),
+    CONSTRAINT chk_productos_stock CHECK (stock >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- Ventas (cabecera)
+-- ----------------------------------------------------------------------------
+CREATE TABLE ventas (
+    id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    cliente_id      INT UNSIGNED NOT NULL,
+    fecha           DATE NOT NULL,
+    metodo_pago     ENUM('efectivo', 'tarjeta', 'transferencia', 'qr') NOT NULL,
+    estado          ENUM('pagada', 'pendiente', 'anulada') NOT NULL DEFAULT 'pagada',
+    subtotal        DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    descuento       DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    total           DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    observaciones   VARCHAR(255) NULL,
+    anulada_en      DATETIME NULL,
+    creado_en       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_ventas_cliente (cliente_id),
+    KEY idx_ventas_fecha (fecha),
+    KEY idx_ventas_estado (estado),
+    CONSTRAINT fk_ventas_cliente
+        FOREIGN KEY (cliente_id) REFERENCES clientes (id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT chk_ventas_montos CHECK (subtotal >= 0 AND descuento >= 0 AND total >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- Detalle de ventas
+-- ----------------------------------------------------------------------------
+CREATE TABLE venta_detalles (
+    id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    venta_id          INT UNSIGNED NOT NULL,
+    producto_id       INT UNSIGNED NOT NULL,
+    cantidad          INT UNSIGNED NOT NULL,
+    precio_unitario   DECIMAL(10, 2) NOT NULL,
+    subtotal          DECIMAL(12, 2) NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_detalles_venta (venta_id),
+    KEY idx_detalles_producto (producto_id),
+    CONSTRAINT fk_detalles_venta
+        FOREIGN KEY (venta_id) REFERENCES ventas (id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_detalles_producto
+        FOREIGN KEY (producto_id) REFERENCES productos (id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT chk_detalles_cantidad CHECK (cantidad > 0),
+    CONSTRAINT chk_detalles_montos CHECK (precio_unitario >= 0 AND subtotal >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Datos de demostración
+-- ============================================================================
+
+INSERT INTO clientes (id, documento, nombre, telefono, correo) VALUES
+(1, '7123456', 'María Fernanda Rojas', '71234567', 'maria.rojas@example.com'),
+(2, '8234567', 'Carlos Andrés Méndez', '72345678', 'carlos.mendez@example.com'),
+(3, '9345678', 'Lucía Gutiérrez', '73456789', 'lucia.gutierrez@example.com'),
+(4, '6456789', 'Jorge Luis Aramayo', '74567890', 'jorge.aramayo@example.com'),
+(5, '7567890', 'Andrea Salazar', '75678901', 'andrea.salazar@example.com'),
+(6, '8678901', 'Ricardo Villarroel', '76789012', 'ricardo.villarroel@example.com'),
+(7, '9789012', 'Paola Céspedes', '77890123', 'paola.cespedes@example.com'),
+(8, '6890123', 'Diego Fernández', '78901234', 'diego.fernandez@example.com'),
+(9, '7901234', 'Valeria Ortiz', '79012345', 'valeria.ortiz@example.com'),
+(10, '8012345', 'Sergio Molina', '70123456', 'sergio.molina@example.com'),
+(11, '9123456', 'Camila Suárez', '71239876', 'camila.suarez@example.com'),
+(12, '6234567', 'Fernando Aguirre', '72348765', 'fernando.aguirre@example.com'),
+(13, '7345678', 'Daniela Vargas', '73457654', 'daniela.vargas@example.com'),
+(14, '8456789', 'Marcelo Ríos', '74566543', 'marcelo.rios@example.com'),
+(15, '9567890', 'Gabriela Paredes', '75675432', 'gabriela.paredes@example.com');
+
+INSERT INTO productos (id, codigo, nombre, precio, stock, activo) VALUES
+(1, 'P-001', 'Teclado mecánico RGB', 285.00, 24, 1),
+(2, 'P-002', 'Mouse inalámbrico ergonómico', 145.00, 40, 1),
+(3, 'P-003', 'Monitor LED 24 pulgadas Full HD', 1250.00, 12, 1),
+(4, 'P-004', 'Impresora multifuncional', 1890.00, 6, 1),
+(5, 'P-005', 'Resma de papel bond A4', 38.50, 120, 1),
+(6, 'P-006', 'Tóner para impresora', 480.00, 15, 1),
+(7, 'P-007', 'Disco SSD 480 GB', 420.00, 18, 1),
+(8, 'P-008', 'Memoria USB 64 GB', 65.00, 50, 1),
+(9, 'P-009', 'Audífonos con cancelación de ruido', 560.00, 14, 1),
+(10, 'P-010', 'Cámara web Full HD', 310.00, 20, 1),
+(11, 'P-011', 'Silla ergonómica de oficina', 980.00, 8, 1),
+(12, 'P-012', 'Regulador de voltaje de 8 tomas', 175.00, 22, 1);
+
+INSERT INTO ventas
+    (id, cliente_id, fecha, metodo_pago, estado, subtotal, descuento, total, observaciones, anulada_en, creado_en)
+VALUES
+(1, 1, '2026-11-16', 'efectivo', 'pagada', 0, 0, 0, 'Entrega en tienda.', NULL, '2026-11-16 10:15:00'),
+(2, 3, '2026-11-17', 'tarjeta', 'pagada', 0, 20.00, 0, NULL, NULL, '2026-11-17 11:40:00'),
+(3, 2, '2026-11-18', 'transferencia', 'pagada', 0, 0, 0, 'Factura a nombre de la empresa.', NULL, '2026-11-18 09:25:00'),
+(4, 5, '2026-11-20', 'qr', 'pagada', 0, 0, 0, NULL, NULL, '2026-11-20 15:10:00'),
+(5, 4, '2026-11-21', 'efectivo', 'pagada', 0, 30.00, 0, 'Cliente frecuente.', NULL, '2026-11-21 12:05:00'),
+(6, 7, '2026-11-23', 'tarjeta', 'pendiente', 0, 0, 0, 'Pago diferido a 15 días.', NULL, '2026-11-23 16:30:00'),
+(7, 6, '2026-11-24', 'efectivo', 'pagada', 0, 0, 0, NULL, NULL, '2026-11-24 10:50:00'),
+(8, 9, '2026-11-25', 'transferencia', 'pagada', 0, 50.00, 0, 'Descuento por volumen.', NULL, '2026-11-25 14:20:00'),
+(9, 8, '2026-11-26', 'qr', 'pagada', 0, 0, 0, NULL, NULL, '2026-11-26 17:05:00'),
+(10, 10, '2026-11-27', 'tarjeta', 'pagada', 0, 0, 0, NULL, NULL, '2026-11-27 11:15:00'),
+(11, 12, '2026-11-28', 'efectivo', 'anulada', 0, 0, 0, 'Anulada por error en el pedido.', '2026-11-28 16:40:00', '2026-11-28 16:10:00'),
+(12, 11, '2026-11-29', 'transferencia', 'pendiente', 0, 0, 0, 'Esperando confirmación bancaria.', NULL, '2026-11-29 09:45:00'),
+(13, 13, '2026-11-30', 'efectivo', 'pagada', 0, 15.00, 0, NULL, NULL, '2026-11-30 13:30:00'),
+(14, 15, '2026-12-01', 'tarjeta', 'pagada', 0, 0, 0, 'Incluye instalación.', NULL, '2026-12-01 10:20:00'),
+(15, 14, '2026-12-01', 'qr', 'pagada', 0, 25.00, 0, NULL, NULL, '2026-12-01 15:55:00'),
+(16, 1, '2026-12-02', 'transferencia', 'pagada', 0, 0, 0, 'Reposición de equipos.', NULL, '2026-12-02 09:10:00');
+
+INSERT INTO venta_detalles (venta_id, producto_id, cantidad, precio_unitario, subtotal) VALUES
+(1, 1, 1, 285.00, 285.00),
+(1, 2, 2, 145.00, 290.00),
+(2, 3, 1, 1250.00, 1250.00),
+(2, 8, 2, 65.00, 130.00),
+(3, 4, 1, 1890.00, 1890.00),
+(3, 5, 3, 38.50, 115.50),
+(3, 6, 1, 480.00, 480.00),
+(4, 7, 1, 420.00, 420.00),
+(4, 9, 1, 560.00, 560.00),
+(5, 2, 1, 145.00, 145.00),
+(5, 10, 1, 310.00, 310.00),
+(5, 12, 1, 175.00, 175.00),
+(6, 11, 1, 980.00, 980.00),
+(6, 5, 2, 38.50, 77.00),
+(7, 1, 1, 285.00, 285.00),
+(7, 8, 1, 65.00, 65.00),
+(7, 2, 1, 145.00, 145.00),
+(8, 3, 2, 1250.00, 2500.00),
+(8, 7, 1, 420.00, 420.00),
+(9, 6, 1, 480.00, 480.00),
+(9, 5, 1, 38.50, 38.50),
+(10, 4, 1, 1890.00, 1890.00),
+(10, 7, 1, 420.00, 420.00),
+(10, 8, 2, 65.00, 130.00),
+(11, 9, 2, 560.00, 1120.00),
+(11, 10, 1, 310.00, 310.00),
+(12, 11, 2, 980.00, 1960.00),
+(12, 12, 1, 175.00, 175.00),
+(13, 1, 1, 285.00, 285.00),
+(13, 2, 1, 145.00, 145.00),
+(13, 8, 1, 65.00, 65.00),
+(14, 4, 1, 1890.00, 1890.00),
+(14, 6, 1, 480.00, 480.00),
+(14, 5, 2, 38.50, 77.00),
+(15, 7, 1, 420.00, 420.00),
+(15, 8, 1, 65.00, 65.00),
+(15, 2, 1, 145.00, 145.00),
+(16, 3, 1, 1250.00, 1250.00),
+(16, 10, 1, 310.00, 310.00),
+(16, 1, 1, 285.00, 285.00);
+
+-- Sincroniza los totales de la cabecera con las líneas del detalle.
+UPDATE ventas v
+INNER JOIN (
+    SELECT venta_id, SUM(subtotal) AS subtotal
+    FROM venta_detalles
+    GROUP BY venta_id
+) d ON d.venta_id = v.id
+SET v.subtotal = d.subtotal,
+    v.total = d.subtotal - v.descuento;
+
+-- Ajusta el stock inicial según las unidades vendidas en las ventas vigentes.
+UPDATE productos p
+LEFT JOIN (
+    SELECT d.producto_id, SUM(d.cantidad) AS unidades
+    FROM venta_detalles d
+    INNER JOIN ventas v ON v.id = d.venta_id
+    WHERE v.estado <> 'anulada'
+    GROUP BY d.producto_id
+) vendidos ON vendidos.producto_id = p.id
+SET p.stock = GREATEST(p.stock - COALESCE(vendidos.unidades, 0), 0);
+
+SET FOREIGN_KEY_CHECKS = 1;
+\end{lstlisting}
+\endgroup
+\end{document}

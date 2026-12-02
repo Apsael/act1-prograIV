@@ -1,0 +1,15 @@
+# Configuración local (credenciales propias)
+app/config/config.local.php
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Dependencias y artefactos
+vendor/
+node_modules/
+*.zip
+*.pdf
