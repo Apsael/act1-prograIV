@@ -3,7 +3,7 @@
 Módulo de registro y consulta de ventas para **Distribuidora Lumen S.R.L.**
 Implementado con arquitectura MVC en PHP 8 y MySQL, sin frameworks ni dependencias de Composer.
 
-- Demo: <https://act1.freedev.app> (pendiente de publicación)
+- Demo: <https://act1.freedev.app>
 - Repositorio: <https://github.com/Apsael/act1-prograIV>
 - Informe académico: `informe/informe.tex` (APA 7, Overleaf)
 
