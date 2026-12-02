@@ -113,14 +113,18 @@ act1-prograIV/
 
 ## Capturas para el informe
 
-Coloca junto a `informe/informe.tex`:
+### Listado de productos
 
-- `listado.png`
-- `formulario.png`
-- `detalle.png`
+![Listado de productos](informe/listado.png)
 
-El informe usa `\IfFileExists`, por lo que compila incluso si alguna imagen
-todavía no fue subida a Overleaf.
+### Formulario de registro/edición
+
+![Formulario](informe/formulario.png)
+
+### Detalle del producto
+
+![Detalle](informe/detalle.png)
+
 
 ## Estado
 
